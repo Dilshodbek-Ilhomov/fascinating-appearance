@@ -30,6 +30,8 @@ Whenever creating or modifying a website:
 3. Verify HTTP 200 and inspect console/build/runtime errors; fix every error automatically before finishing.
 4. Check every box below, then respond with **only the live running URL** cleanly.
 
+- [ ] **Full-page background continuity:** No contrasting mid-page dark/light slabs and no abrupt gradient cutoffs; one cohesive theme top-to-bottom.
+- [ ] **Zero unnecessary design clutter:** No decorative filler dots, fake status badges, redundant eyebrows, or purely ornamental cards.
 - [ ] **Dev server running & clean:** Live URL serves HTTP 200 with zero build/runtime errors.
 - [ ] **Every button functional:** Zero decorative, dead (`href="#"`), or no-op buttons.
 - [ ] **Zero AI sparkles & zero emojis:** 0 occurrences of `Sparkles`, `WandSparkles`, `✨`, or Unicode emojis.

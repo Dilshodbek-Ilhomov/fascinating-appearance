@@ -4,7 +4,9 @@ Self-contained, GPU-only (`transform`, `opacity`, `clip-path`) code patterns. Ne
 
 ---
 
-## 1. Calibrated Paper & Obsidian Tokens
+## 1. Calibrated Full-Canvas Color & Polarity Lock
+
+Lock **one** continuous surface polarity on `html, body` from top to bottom. Never insert contrasting dark section blocks mid-light-page (or vice versa), and always fade ambient radial glows cleanly to `transparent` well inside the viewport so there is never a hard seam:
 
 ```css
 :root {
@@ -12,6 +14,7 @@ Self-contained, GPU-only (`transform`, `opacity`, `clip-path`) code patterns. Ne
   --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
   --paper: #f2f2f2;
   --paper-card: #ffffff;
+  --paper-elevated: #e8ecf2;
   --paper-ink: #0a0a0a;
   --paper-muted: #5c5c5c;
   --edge-ring: 0 0 0 1px rgb(10 10 10 / 0.08);
@@ -20,6 +23,7 @@ Self-contained, GPU-only (`transform`, `opacity`, `clip-path`) code patterns. Ne
 .dark {
   --paper: #0a0a0a;
   --paper-card: #121212;
+  --paper-elevated: #181a20;
   --paper-ink: #f2f2f2;
   --paper-muted: #a3a3a3;
   --edge-ring: 0 0 0 1px rgb(255 255 255 / 0.08);
@@ -186,7 +190,27 @@ export function TiltSpecularCard({ children, className = "" }: { children: React
 
 ---
 
-## 6. Selective Corner-Tracing Neon Beam
+## 6. Delightful Motion Elements (Scroll Progress, Elastic Drag Deck & WhileInView)
+
+- **Top Reading Progress Hairline (`useScroll` + `useSpring`):**
+  ```tsx
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 280, damping: 32, restDelta: 0.001 });
+  // Render: <motion.div style={{ scaleX }} className="fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-blue-600 dark:bg-sky-400" />
+  ```
+- **Elastic Drag-to-Cycle Card Stack (`Motion` `drag` + `AnimatePresence`):**
+  Give visitors a tactile stack they can flick left/right (`drag="x"`, `dragConstraints={{ left: 0, right: 0 }}`, `dragElastic={0.45}`) or click to advance cleanly with spring exit/enter (`exit={{ x: -160, opacity: 0, rotate: -6 }}`), falling back to instant swap under `useReducedMotion()`.
+- **Purposeful `whileInView` Section Entrances:**
+  ```tsx
+  <motion.div
+    initial={reduce ? false : { opacity: 0, y: 18 }}
+    whileInView={{ opacity: 1, y: 0 }}
+    viewport={{ once: true, amount: 0.22 }}
+    transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+  />
+  ```
+
+## 7. Selective Corner-Tracing Neon Beam
 
 Use sparingly on focal cards or dark capsules:
 
