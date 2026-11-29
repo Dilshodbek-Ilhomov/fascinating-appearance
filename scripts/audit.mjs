@@ -104,13 +104,17 @@ try {
         try { walkRules(sheet.cssRules); } catch { continue; }
       }
       document.querySelectorAll("*").forEach((el) => {
-        const tp = getComputedStyle(el).transitionProperty;
-        if (!tp || tp === "none") return;
-        const props = tp.split(",").map((s) => s.trim());
-        if (props.includes("all")) cssViolations.push("computed transition: all -> " + el.tagName);
-        if (props.some((p) => p === "width" || p === "height" || p === "box-shadow")) {
-          cssViolations.push(`computed ${tp} -> ${el.tagName}`);
-        }
+        const cs = getComputedStyle(el);
+        const props = (cs.transitionProperty || "").split(",").map((s) => s.trim());
+        const durs = (cs.transitionDuration || "").split(",").map((d) => parseFloat(d) || 0);
+        props.forEach((p, idx) => {
+          const dur = durs[idx % durs.length] || 0;
+          if (dur <= 0 || !p || p === "none") return;
+          if (p === "all") cssViolations.push("computed transition: all -> " + el.tagName);
+          if (p === "width" || p === "height" || p === "box-shadow") {
+            cssViolations.push(`computed ${p} -> ${el.tagName}`);
+          }
+        });
       });
 
       const bodyText = document.body.innerText || "";
