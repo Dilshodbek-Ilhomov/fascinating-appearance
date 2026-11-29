@@ -16,7 +16,7 @@ Build refined, high-craft websites with minimal token overhead. Read only the sp
 5. **Apple-Smooth Buttons & Navbar Logo Alignment:** Instant press (`scale(0.965)` in `90ms–100ms`), `cubic-bezier(0.16, 1, 0.3, 1)` ease, single-line labels, and properly anchored navbar logos (`shrink-0`, optical vertical centering, balanced padding, `object-contain`, zero clipping or squash). Choose from 12 rounded styles ([navbars-12-styles.md](./references/navbars-12-styles.md)).
 6. **LeonLin + TasteSkill + PDP Motion & Colors:** Pair calibrated Paper/Obsidian neutrals (`#f2f2f2` / `#0a0a0a`) or restrained single-accent palettes with GPU-only smooth scroll (Lenis + GSAP ScrollTrigger / CSS `view-timeline`), selective corner-tracing neon beams, and creative elements ([creative-elements.md](./references/creative-elements.md)).
 7. **Strict Spatial Boundaries & Responsiveness:** Enforce `min-w-0` on grid/flex children, `overflow-x: clip`, `min-h-[100dvh]`, `>= 44px` touch targets, and zero overlap across Mobile (`375px`), Tablet (`768px`), and Desktop (`1280px+`) ([spatial-responsive-audit.md](./references/spatial-responsive-audit.md)).
-8. **Plan-First & Thorough Testing:** Plan steps cleanly before editing. Before finishing, test build/types, hover & click indicators, zero sparkles/emojis, authentic platform icons, image weight/sharpness, and all 3 viewport widths.
+8. **Plan, Run, Auto-Fix & Return Live Link:** Plan steps cleanly before editing. Whenever creating or modifying a website, run the dev server yourself (`npm run dev`), check build/runtime/browser logs and fix any errors automatically, verify all 3 viewport widths, and in the final reply give the user the live running URL cleanly (avoid long code/command dumps).
 
 ## Reference Routing (Load On Demand)
 

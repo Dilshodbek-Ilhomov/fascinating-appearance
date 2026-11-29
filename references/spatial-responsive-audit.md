@@ -29,11 +29,15 @@ When the user asks to link real apps or platforms, render the **authentic offici
   - `min-height: 100dvh` (never `h-screen`)
   - `>= 44x44px` touch hit targets, zero overlapping hit boxes, `text-wrap: balance` on headings.
 
-## 4. Plan-First & Thorough Testing Checklist
+## 4. Auto-Run, Self-Fix & Final Link Delivery
 
-Plan steps explicitly before editing, then verify **every** box after building:
+Whenever creating or editing a website:
+1. Plan steps cleanly first.
+2. Run typecheck/build AND start the live dev server yourself (`npm run dev` as a daemon).
+3. Verify HTTP 200 and inspect console/build/runtime errors; fix every error automatically before finishing.
+4. Check every box below, then respond concisely with **only the live website URL** (no "run npm run dev yourself" instructions).
 
-- [ ] **Plan followed & verified:** Production build (`tsc` / `vite build` / `next build`) exited `0`.
+- [ ] **Dev server running & clean:** Live URL serves HTTP 200 with zero build/runtime errors.
 - [ ] **Zero AI sparkles & zero emojis:** Searched codebase; 0 occurrences of `Sparkles`, `WandSparkles`, `✨`, or Unicode emojis.
 - [ ] **Authentic platform icons:** Every real app/social link displays its genuine official brand icon.
 - [ ] **Images asked & optimized:** User assets requested where needed; uploaded photos compressed cleanly (WebP/AVIF, explicit dimensions, zero visual blur).
