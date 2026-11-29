@@ -1,86 +1,43 @@
-# Spatial Boundaries, Multi-Viewport Responsiveness & Logo Integrity
+# Assets, Platform Icons, Spatial Bounds & Pre-Flight Verification
 
-Every element on the page MUST have its own bounded space, never crossing into sibling territory, clipping off-screen, or compressing brand assets.
+## 1. Ask-First Media & Lossless Web Optimization
 
----
+- **Ask before inventing visuals:** If a build needs photography, hero shots, team portraits, or custom brand imagery that the user hasn't supplied, **ask the user for those assets first**.
+- **Optimize every user-uploaded image without quality loss:**
+  - Convert heavy PNG/JPG uploads to **WebP** (`q=85–90`) or **AVIF** using `sharp` / `cwebp` / `ffmpeg` (preserving original crispness while cutting payload 60–85%).
+  - Resize oversized assets (`> 2400px`) down to max `2x` display width (`1600px–1920px` hero, `800px–1200px` cards) so mobile GPUs don't choke.
+  - Always set explicit `width`, `height`, `decoding="async"`, and `loading="lazy"` on below-the-fold media (`fetchPriority="high"` on hero LCP image).
 
-## 1. Multi-Viewport Responsive Contract
-
-Design and verify across three primary tiers:
-1. **Mobile (`375px – 639px`)**: Single-column stack (`px-4`), sticky bottom CTA bar only if helpful (respecting `env(safe-area-inset-bottom)`), mobile sheet navbar, zero horizontal scroll (`scrollWidth <= innerWidth`).
-2. **Tablet (`640px – 1023px`)**: Clean 2-column grids (`grid-cols-2`), balanced padding (`px-6`), condensed or mobile-sheet navbar if items risk wrapping.
-3. **Desktop (`1024px – 1500px+`)**: Bounded max container (`max-w-[1400px] mx-auto px-8`), single-line navbar (`height <= 80px`), asymmetric or multi-column grids with explicit mobile/tablet fallbacks.
-
-### Mandatory Defensive CSS Rules
-```css
-html, body {
-  overflow-x: clip; /* prevents horizontal scroll without breaking position: sticky */
-}
-
-/* Prevent flex/grid children from forcing overflow beyond column tracks */
-.grid > *, .flex > * {
-  min-width: 0;
-}
-
-/* Fluid typography & balanced wrapping */
-h1, h2, h3 {
-  text-wrap: balance;
-  overflow-wrap: break-word;
-}
-
-p {
-  text-wrap: pretty;
-}
-
-/* Safe viewport hero height (never h-screen on mobile Safari) */
-.hero-section {
-  min-height: 100dvh;
-}
+```bash
+# Lossless-feel WebP conversion example (sharp / cwebp)
+cwebp -q 88 -m 6 input.png -o output.webp
 ```
 
----
+## 2. Real App & Platform Icons
 
-## 2. Zero-Collision Spatial Rules
+When the user asks to link real apps or platforms, render the **authentic official vector icon** — NEVER substitute generic link/globe/star icons:
+- **Source:** `simple-icons` npm package or `https://cdn.simpleicons.org/{slug}` (e.g., `github`, `telegram`, `instagram`, `youtube`, `x`, `linkedin`, `discord`, `figma`, `notion`, `apple`, `googleplay`, `stripe`, `vercel`), or verified official SVG paths.
+- **Theme adaptation:** Pass explicit hex for light/dark (`currentColor` inline SVG or `cdn.simpleicons.org/{slug}/0f172a` in light, `/f8fafc` in dark).
 
-- **Strict containment:** Cards, badges, orbital rings, and tooltips must declare explicit padding, `max-w-full`, and safe positioning so floating elements never collide with headlines or neighboring cards.
-- **Hit areas (Fitts's Law):** Interactive targets must be `>= 44x44px` on touchscreens (`>= 40x40px` on desktop) and never overlap another clickable element's hit box.
-- **No overlapping rotated/floating badges over body text:** Decorative badges or corner beams sit outside text flow (`pointer-events: none; user-select: none`) with clear margin reserves.
-- **No clipped italics:** Display italic text containing descenders (`g, j, p, q, y`) must have `line-height >= 1.1` and bottom padding reserve (`pb-1`).
-- **Grid over fragile flex percentage math:** Always prefer `display: grid` (`grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr))` or explicit responsive Tailwind `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3`) instead of `w-[calc(33%-1rem)]`.
+## 3. Large Logo & Multi-Viewport Spatial Rules
 
----
+- **Crisp logos:** Vector SVG preferred (`w-auto h-7..10 object-contain shrink-0`). Never use `object-cover` on a logo.
+- **Breakpoints:** Verify Mobile (`375px`), Tablet (`768px`), and Desktop (`1280px–1440px`).
+- **Mandatory defensive CSS:**
+  - `html, body { overflow-x: clip; }` (keeps `position: sticky` working)
+  - `.grid > *, .flex > * { min-width: 0; }`
+  - `min-height: 100dvh` (never `h-screen`)
+  - `>= 44x44px` touch hit targets, zero overlapping hit boxes, `text-wrap: balance` on headings.
 
-## 3. Large Logo Integrity (Zero Compression / Zero Distortion)
+## 4. Plan-First & Thorough Testing Checklist
 
-Large brand marks, partner logos, and hero emblems must remain razor-sharp at every size:
-1. **Prefer inline or clean `<img src="*.svg">`** for logos — infinite crispness at any scale.
-2. **For raster logos (`PNG` / `WebP`):** Export at `2x`–`3x` target display resolution, lossless or high-quality WebP (`>= 90`), with explicit `width` and `height` HTML attributes to eliminate CLS.
-3. **Never apply `object-fit: cover` to a logo** (it crops edges). Always use `object-fit: contain` inside an explicit aspect box or `w-auto h-8 md:h-10` with `shrink-0`.
-4. **Adaptive contrast:** Provide light and dark logo variants (or `currentColor` SVG) so logos never disappear on dark or light theme switches.
+Plan steps explicitly before editing, then verify **every** box after building:
 
-```tsx
-<div className="flex h-12 max-w-[200px] shrink-0 items-center">
-  <img
-    src="/logo.svg"
-    alt="Brand Name"
-    width={180}
-    height={48}
-    className="h-full w-auto max-w-full object-contain"
-  />
-</div>
-```
-
----
-
-## 4. Pre-Flight Verification Checklist
-
-Before declaring any website complete, verify every single box:
-
-- [ ] **Zero emojis:** No Unicode emojis anywhere in visible UI; `morphicons` used for stateful & interactive SVG icons with `reducedMotion="user"`.
-- [ ] **Apple-smooth buttons & select indicator:** Tactile press (`scale(0.965)`), single-line labels, WCAG AA contrast (`>= 4.5:1`), and smooth sliding indicator between adjacent buttons/tabs.
-- [ ] **Navbar discipline:** Chosen intentionally from the 12 rounded styles, single-line on desktop (`height <= 80px`), clean mobile drawer on `< 768px`, `env(safe-area-inset-top)` respected.
-- [ ] **Spatial containment across Mobile (375px), Tablet (768px), Desktop (1440px):** `document.documentElement.scrollWidth <= window.innerWidth`, zero colliding or clipped elements, `min-w-0` on grid/flex items.
-- [ ] **Large logos crisp:** `object-contain`, zero blur/compression artifacts, visible in both light & dark modes.
-- [ ] **Smooth scroll & GPU-only motion:** Lenis/GSAP or Motion `whileInView` with cleanup; only `transform`, `opacity`, `clip-path` animated; zero `window.addEventListener("scroll")` state loops.
-- [ ] **Corner-tracing neon accents (if used):** Applied selectively to focal elements only, lightweight CSS `@property` mask, zero heavy blur lag.
-- [ ] **Theme & AI-slop audit:** Calibrated coherent palette, zero generic purple-slop defaults, real diverse section layouts (no repetitive 3-card rows), `prefers-reduced-motion` honored everywhere.
+- [ ] **Plan followed & verified:** Production build (`tsc` / `vite build` / `next build`) exited `0`.
+- [ ] **Zero AI sparkles & zero emojis:** Searched codebase; 0 occurrences of `Sparkles`, `WandSparkles`, `✨`, or Unicode emojis.
+- [ ] **Authentic platform icons:** Every real app/social link displays its genuine official brand icon.
+- [ ] **Images asked & optimized:** User assets requested where needed; uploaded photos compressed cleanly (WebP/AVIF, explicit dimensions, zero visual blur).
+- [ ] **Hover-follow smooth select indicator:** Tested pointer hover + click across nav items, tabs, and button groups.
+- [ ] **Navbar logo aligned:** Properly anchored left, optically centered, crisp, single-line desktop (`<= 80px`), clean mobile sheet.
+- [ ] **Spatial bounds across 375px / 768px / 1280px:** `scrollWidth <= innerWidth`, zero overlapping or clipped elements.
+- [ ] **LeonLin / TasteSkill / PDP motion smooth:** GPU-only transforms, Lenis/ScrollTrigger cleanup, `prefers-reduced-motion` honored.
