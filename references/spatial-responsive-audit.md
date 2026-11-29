@@ -37,6 +37,6 @@ Whenever creating or modifying a website:
 - [ ] **Every button functional:** Zero decorative, dead (`href="#"`), or no-op buttons.
 - [ ] **Zero AI sparkles & zero emojis:** 0 occurrences of `Sparkles`, `WandSparkles`, `✨`, or Unicode emojis.
 - [ ] **Authentic platform icons:** Every real app/social link uses its genuine official brand icon.
-- [ ] **Smooth hover scaling & zero-glitch motion:** No `transition: all`, no `width`/`height`/`flex-grow`/`box-shadow` animations, no CSS+Motion conflict on one node, and zero `font-weight` shift on hover.
+- [ ] **Smooth hover scaling & zero-glitch motion:** No `transition: all`, no `width`/`height`/`flex-grow`/`box-shadow` animations, no `scaleX()` border-radius distortion on rounded pills/bars, no CSS+Motion conflict on one node, and zero `font-weight` shift on hover.
 - [ ] **Hover-follow smooth select indicator:** Glides on hover + click across adjacent controls.
 - [ ] **Spatial bounds across 375px / 768px / 1280px:** `scrollWidth <= innerWidth`, zero colliding/clipped elements, and zero half-empty trailing rows or orphan grid gaps.

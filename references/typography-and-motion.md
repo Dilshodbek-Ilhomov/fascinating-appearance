@@ -27,6 +27,7 @@ Prevent hover flicker, subpixel text blur, and frame drops during grow/shrink/ex
 2. **Never mix CSS `transition` and `motion/react` on the same element:** Two animation engines on one node fight over frames and glitch.
 3. **Prevent hover edge-flicker:** Keep scale modest (`1.018`–`1.025`) or scale an inner visual wrapper inside a fixed outer hit-area, so the element never shrinks away from the cursor at the border.
 4. **Prevent text stretching during `layout` animations:** Isolate `layoutId` pills to a background `<span className="pointer-events-none ...">` and add `layout="position"` on text inside expanding Motion containers.
+5. **Never use `scaleX()` on rounded progress bars or pills:** `scaleX()` squashes `border-radius` into flat/chamfered corners. Instead, wrap a `w-full h-full rounded-full` bar inside a concentric `overflow-hidden rounded-full` inner track (`innerRadius = outerRadius - padding`) and move it on the GPU via `translateX(-(1 - progress) * 100%)` so both rounded ends stay crisp.
 
 ```css
 .smooth-scale-card {

@@ -184,7 +184,7 @@ export function TiltSpecularCard({ children, className = "" }: { children: React
 - **Nested Sticky Depth Stack:** Stack `.depth-layer` cards with `position: sticky; top: calc(86px + i * 14px);` and scrub outgoing layers via GSAP `ScrollTrigger` (`scale: 0.94, opacity: 0.55`).
 - **Rolling Button Text (`.roll`):** Wrap two stacked `<span>` lines inside `height: 1.25em; overflow: hidden;` and translate `-100%` on hover or active completion.
 - **Pure-CSS Digit Odometer (`.odo`):** Set `content: var(--col)` (`"0\n1\n...\n9"`, `white-space: pre`) and slide `translateY(calc(var(--rows) * -1lh))` smoothly.
-- **Pointer-Scrubbable Timeline:** Capture pointer with `setPointerCapture(e.pointerId)` on horizontal tracks to scrub progress `(clientX - left) / width` cleanly across interactive stages.
+- **Pointer-Scrubbable Timeline (Concentric GPU `translateX`):** Capture pointer with `setPointerCapture(e.pointerId)` on a `rounded-full p-1` track. Place a `rounded-full w-full h-full` fill inside a `rounded-full overflow-hidden` inner wrapper and drive `x` with `useSpring` -> `useTransform(v => \`${(v - 1) * 100}%\`)` (never `scaleX()`, which squashes rounded ends).
 - **View Transitions Circular Theme Toggle:** Expand `clipPath: circle(0px at x y) -> circle(endRadius at x y)` via `document.startViewTransition` from button center.
 - **Lenis + GSAP Sync & `0fr -> 1fr` Accordions:** Sync `lenis.on("scroll", ScrollTrigger.update)` via `gsap.ticker`, and animate accordions with `grid-template-rows: 0fr -> 1fr`.
 
