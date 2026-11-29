@@ -62,7 +62,7 @@ try {
       while ((node = walker.nextNode())) {
         if (!node.textContent?.trim()) continue;
         const el = node.parentElement;
-        if (!el || el.closest("[aria-hidden='true'], [hidden], .sr-only, .v-mq")) continue;
+        if (!el || el.closest("[aria-hidden='true'], [hidden], .sr-only, .v-mq, [data-marquee='true']")) continue;
         const st = getComputedStyle(el);
         if (st.display === "none" || st.visibility === "hidden" || parseFloat(st.opacity) === 0) continue;
         const r = el.getBoundingClientRect();
@@ -91,20 +91,25 @@ try {
       ].length;
 
       const cssViolations = [];
-      for (const sheet of document.styleSheets) {
-        let rules;
-        try { rules = sheet.cssRules; } catch { continue; }
-        for (const rule of rules || []) {
+      const walkRules = (list) => {
+        for (const rule of list || []) {
+          if (rule.cssRules) { walkRules(rule.cssRules); continue; }
+          if (!rule.selectorText) continue;
           const css = rule.cssText || "";
           if (/transition\s*:[^;]*\ball\b/i.test(css)) cssViolations.push("transition: all -> " + rule.selectorText);
-          if (/transition[^;]*(width|height|box-shadow)/i.test(css)) cssViolations.push("layout/shadow transition -> " + rule.selectorText);
           if (/:hover[^{]*\{[^}]*font-weight/i.test(css)) cssViolations.push("hover font-weight -> " + rule.selectorText);
         }
+      };
+      for (const sheet of document.styleSheets) {
+        try { walkRules(sheet.cssRules); } catch { continue; }
       }
-      document.querySelectorAll("[style]").forEach((el) => {
-        const s = el.getAttribute("style") || "";
-        if (/transition\s*:[^;]*\ball\b/i.test(s) || /transition[^;]*(width|height|box-shadow)/i.test(s)) {
-          cssViolations.push("inline style transition -> " + el.tagName);
+      document.querySelectorAll("*").forEach((el) => {
+        const tp = getComputedStyle(el).transitionProperty;
+        if (!tp || tp === "none") return;
+        const props = tp.split(",").map((s) => s.trim());
+        if (props.includes("all")) cssViolations.push("computed transition: all -> " + el.tagName);
+        if (props.some((p) => p === "width" || p === "height" || p === "box-shadow")) {
+          cssViolations.push(`computed ${tp} -> ${el.tagName}`);
         }
       });
 
