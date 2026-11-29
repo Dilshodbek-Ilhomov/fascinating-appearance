@@ -38,6 +38,7 @@ Whenever creating or editing a website:
 4. Check every box below, then respond concisely with **only the live website URL** (no "run npm run dev yourself" instructions).
 
 - [ ] **Dev server running & clean:** Live URL serves HTTP 200 with zero build/runtime errors.
+- [ ] **Every button functional:** Zero decorative, dead (`href="#"`), or no-op buttons; every interactive control executes a real action.
 - [ ] **Zero AI sparkles & zero emojis:** Searched codebase; 0 occurrences of `Sparkles`, `WandSparkles`, `✨`, or Unicode emojis.
 - [ ] **Authentic platform icons:** Every real app/social link displays its genuine official brand icon.
 - [ ] **Images asked & optimized:** User assets requested where needed; uploaded photos compressed cleanly (WebP/AVIF, explicit dimensions, zero visual blur).

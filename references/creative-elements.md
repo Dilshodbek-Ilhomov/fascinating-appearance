@@ -14,13 +14,23 @@ Adjacent buttons/tabs MUST glide an indicator pill on **hover/focus** (`hovered 
 - **React (`motion/react`):** Render `<motion.span layoutId="group-pill" />` inside the item matching `hovered ?? active` (`stiffness: 440, damping: 34`).
 - **Vanilla JS:** On `pointerenter`/`click` + `ResizeObserver`, move `.indicator` with `transform: translate3d(${el.offsetLeft}px, 0, 0); width: ${el.offsetWidth}px;` — zero layout thrash.
 
-## 3. LeonLin (`leonlin.de`) Interactive Elements
+## 3. LeonLin (`leonlin.de`) Scroll-Word, Nested Depth & Lightweight Elements
 
-- **Line-Mask Reveal:** Wrap text lines in `overflow: hidden`; animate inner `<span>` from `translateY(105%)` to `none` using `calc(var(--d, 0ms) + var(--l, 0) * 90ms)`.
-- **Rolling Button Text (`.roll`):** Place two stacked `<span>` labels inside `overflow: hidden; height: 1lh;`. On hover/done, translate both `-100%` smoothly (`--ease-leon`).
+Use native CSS `view-timeline` and GPU `translate3d` so scroll motion stays ultra-lightweight without React state loops:
+
+- **Horizontal Scroll Word Drift (`name-drift` / `band-travel`):** Headings or bands glide smoothly sideways as they enter the viewport:
+  ```css
+  @supports (animation-timeline: view()) {
+    @keyframes name-drift { from { translate: 8vw 0; } to { translate: 0 0; } }
+    .scroll-drift { animation: name-drift linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+  }
+  ```
+- **Nested Depth & Scroll-Linked Convergence (Hero-to-Slot / Ichma-ich qatlamlar):** Cards or visual tiles with subtle `rotateX`/`rotateY` depth travel and nest into exact slots or stack inside sticky containers (`position: sticky; top: ...` + progressive `scale(1 -> 0.94)` + `translate3d`) as the user scrolls, while outer accents peel outward cleanly.
+- **Staggered Clip-Line & Entry Cascades (`[data-reveal=line]`):** Wrap lines in `overflow: clip; padding-bottom: 0.14em; margin-bottom: -0.14em;` and reveal from `translateY(105%) -> none` using `calc(var(--d, 0ms) + var(--l, 0) * 90ms)`.
+- **Rolling Button Text (`.roll`):** Place two stacked `<span>` labels inside `overflow: hidden; height: 1.25em;`. On hover/done, translate both `-100%` smoothly (`--ease-leon`).
 - **Pure-CSS Digit Odometer (`.odo`):** Render vertical digit column in `content: var(--col)` (`white-space: pre`) and slide `transform: translateY(calc(var(--rows) * -1lh))` on reveal or live metric update.
-- **Scroll-Driven Cinema Shutters:** Attach CSS `view-timeline: --screen block; animation-timeline: --screen; animation-range: entry cover 45%;` to slide radial-corner left/right curtains (`translate(-100%)` / `translate(100%)`) and tilt-up media (`rotateX(32deg) translateY(4rem)` -> `none`).
-- **Scroll-Velocity Reel:** Drive a duplicated horizontal marquee track via Web Animations API `animation.updatePlaybackRate(...)`, boosting speed briefly from scroll delta and pausing cleanly via `IntersectionObserver` when off-screen.
+- **Scroll-Driven Cinema Shutters:** Attach CSS `view-timeline: --screen block` to slide radial-corner left/right curtains (`translate(-100%)` / `translate(100%)`) and tilt-up media (`rotateX(16deg) translateY(2.5rem)` -> `none`).
+- **Scroll-Velocity Reel & Scrubbable Timeline:** Drive a duplicated horizontal marquee track via Web Animations API `updatePlaybackRate(...)` (pausing off-screen via `IntersectionObserver`), or sync timeline steps with `setPointerCapture` scrubbing.
 - **Typed Caret Reveal (`.type`):** Reveal copy via `clip-path: inset(0 100% 0 0)` -> `inset(0)` synchronized with a sliding caret.
 
 ## 4. TasteSkill + PDP School Patterns
