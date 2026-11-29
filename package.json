@@ -1,0 +1,12 @@
+{
+  "name": "fascinating-appearance-skill",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "audit": "node scripts/audit.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.1"
+  }
+}

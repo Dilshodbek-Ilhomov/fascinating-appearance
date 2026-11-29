@@ -1,12 +1,10 @@
 # Interactive Code Patterns & Motion Library
 
-Self-contained, GPU-only (`transform`, `opacity`, `clip-path`) code patterns. Never animate `top`, `left`, `width`, or `height`, and never store scroll/pointer coordinates in React `useState`.
-
----
+GPU-only (`transform`, `opacity`, `clip-path`) implementations. Never animate `top`, `left`, `width`, or `height`, and never store scroll/pointer coordinates in React `useState`.
 
 ## 1. Calibrated Full-Canvas Color & Polarity Lock
 
-Lock **one** continuous surface polarity on `html, body` from top to bottom. Never insert contrasting dark section blocks mid-light-page (or vice versa), and always fade ambient radial glows cleanly to `transparent` well inside the viewport so there is never a hard seam:
+Lock **one** continuous polarity on `html, body` from top to bottom. Never drop dark blocks inside a light page (or bright blocks inside a dark page), and fade ambient glows cleanly to `transparent`.
 
 ```css
 :root {
@@ -18,6 +16,7 @@ Lock **one** continuous surface polarity on `html, body` from top to bottom. Nev
   --paper-ink: #0a0a0a;
   --paper-muted: #5c5c5c;
   --edge-ring: 0 0 0 1px rgb(10 10 10 / 0.08);
+  --glare-color: rgb(37 99 235 / 0.14);
 }
 
 .dark {
@@ -27,31 +26,19 @@ Lock **one** continuous surface polarity on `html, body` from top to bottom. Nev
   --paper-ink: #f2f2f2;
   --paper-muted: #a3a3a3;
   --edge-ring: 0 0 0 1px rgb(255 255 255 / 0.08);
+  --glare-color: rgb(56 189 248 / 0.16);
 }
 ```
 
----
-
 ## 2. Hover-Follow Smooth Select Indicator
-
-Adjacent buttons/tabs glide a shared spring pill under the cursor on hover/focus (`hovered ?? active`) and settle back on `onMouseLeave`:
 
 ```tsx
 "use client";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
-export function HoverSelectGroup({
-  items,
-  active,
-  onSelect,
-  layoutId = "hover-pill",
-}: {
-  items: { id: string; label: string }[];
-  active: string;
-  onSelect: (id: string) => void;
-  layoutId?: string;
-}) {
+export function HoverSelectGroup({ items, active, onSelect }: { items: { id: string; label: string }[]; active: string; onSelect: (id: string) => void }) {
+  const pillId = useId();
   const [hovered, setHovered] = useState<string | null>(null);
   const reduce = useReducedMotion();
   const target = hovered ?? active;
@@ -59,6 +46,7 @@ export function HoverSelectGroup({
   return (
     <div
       onMouseLeave={() => setHovered(null)}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHovered(null); }}
       className="inline-flex flex-wrap gap-1 rounded-full bg-black/5 p-1 dark:bg-white/10"
     >
       {items.map((item) => (
@@ -72,9 +60,9 @@ export function HoverSelectGroup({
         >
           {target === item.id && (
             <motion.span
-              layoutId={layoutId}
+              layoutId={`hover-${pillId}`}
               transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 450, damping: 35 }}
-              className="absolute inset-0 -z-10 rounded-full bg-white shadow-sm ring-1 ring-black/8 dark:bg-neutral-800 dark:ring-white/12"
+              className="pointer-events-none absolute inset-0 -z-10 rounded-full bg-white ring-1 ring-black/8 dark:bg-neutral-800 dark:ring-white/12"
             />
           )}
           {item.label}
@@ -85,9 +73,7 @@ export function HoverSelectGroup({
 }
 ```
 
----
-
-## 3. Magnetic Cursor-Pull Button (Motion `useMotionValue`)
+## 3. Magnetic Cursor-Pull Button
 
 ```tsx
 "use client";
@@ -124,23 +110,22 @@ export function MagneticButton({ children, className = "", onClick }: { children
 }
 ```
 
----
+## 4. 3D Specular Tilt Card (Zero `overflow-hidden` + `preserve-3d` Conflict)
 
-## 4. 3D Specular Tilt Card (Pointer-Driven GPU Depth)
+Keep `preserve-3d` on the outer tilting element and clip the translated radial-gradient glare inside an inner `overflow-hidden rounded-[inherit]` layer (zero gradient repaint per frame):
 
 ```tsx
 "use client";
 import { useRef } from "react";
-import { motion, useMotionTemplate, useMotionValue, useSpring, useReducedMotion } from "motion/react";
+import { motion, useMotionValue, useSpring, useReducedMotion } from "motion/react";
 
 export function TiltSpecularCard({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const rx = useSpring(0, { stiffness: 260, damping: 24 });
   const ry = useSpring(0, { stiffness: 260, damping: 24 });
-  const gx = useMotionValue(50);
-  const gy = useMotionValue(50);
-  const glare = useMotionTemplate`radial-gradient(280px circle at ${gx}% ${gy}%, rgba(56,189,248,0.16), transparent 70%)`;
+  const gx = useMotionValue(0);
+  const gy = useMotionValue(0);
 
   return (
     <div style={{ perspective: 900 }}>
@@ -150,69 +135,81 @@ export function TiltSpecularCard({ children, className = "" }: { children: React
         onPointerMove={(e) => {
           if (reduce || e.pointerType !== "mouse" || !ref.current) return;
           const r = ref.current.getBoundingClientRect();
-          const px = (e.clientX - r.left) / r.width;
-          const py = (e.clientY - r.top) / r.height;
-          rx.set((0.5 - py) * 9);
-          ry.set((px - 0.5) * 9);
-          gx.set(px * 100);
-          gy.set(py * 100);
+          const px = (e.clientX - r.left) / r.width - 0.5;
+          const py = (e.clientY - r.top) / r.height - 0.5;
+          rx.set(-py * 9);
+          ry.set(px * 9);
+          gx.set(px * r.width * 0.8);
+          gy.set(py * r.height * 0.8);
         }}
-        onPointerLeave={() => { rx.set(0); ry.set(0); }}
-        className={`relative overflow-hidden ${className}`}
+        onPointerLeave={() => { rx.set(0); ry.set(0); gx.set(0); gy.set(0); }}
+        className={`relative rounded-[28px] ${className}`}
       >
-        {!reduce && <motion.div aria-hidden style={{ background: glare }} className="pointer-events-none absolute inset-0" />}
-        {children}
+        <div className="relative overflow-hidden rounded-[inherit]">
+          {!reduce && (
+            <motion.div
+              aria-hidden="true"
+              style={{ x: gx, y: gy, background: "radial-gradient(280px circle at center, var(--glare-color), transparent 70%)" }}
+              className="pointer-events-none absolute -inset-24 will-change-transform"
+            />
+          )}
+          <div className="relative z-10">{children}</div>
+        </div>
       </motion.div>
     </div>
   );
 }
 ```
 
----
+## 5. Pure-CSS Digit Odometer (`.odo` with `\A ` Escape)
 
-## 5. Scroll Word Drift, Nested Depth Layers & CSS Odometer / Roll
+```html
+<span class="odo" style="--col: '0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9'; --rows: 7;">7</span>
+```
 
-- **Horizontal Scroll Word Drift (`view-timeline`):**
+```css
+.odo {
+  position: relative;
+  display: inline-block;
+  height: 1lh;
+  overflow: clip;
+  vertical-align: top;
+  color: transparent;
+}
+.odo::before {
+  content: var(--col);
+  position: absolute;
+  inset: 0 auto auto 0;
+  color: var(--paper-ink);
+  line-height: inherit;
+  white-space: pre;
+  transform: translate3d(0, calc(var(--rows, 0) * -1lh), 0);
+  transition: transform 0.8s var(--ease-fluid);
+}
+@media (prefers-reduced-motion: reduce) {
+  .odo::before { transition: none; }
+}
+```
+
+## 6. Motion `layout` Accordion, Scroll Depth & View Transitions
+
+- **Expandable Accordion / Horizontal Pillars:** Use `<motion.div layout>` + `<motion.span layout="position">` on text and `clip-path: inset(0 0 100% 0) -> inset(0)` on revealed body (never `grid-template-rows` or `height` animations).
+- **Scroll Word Drift (`view-timeline`):** Always gate with `@media (prefers-reduced-motion: no-preference)`.
   ```css
   @supports (animation-timeline: view()) {
-    @keyframes drift-in { from { transform: translate3d(6vw, 0, 0); } to { transform: translate3d(0, 0, 0); } }
-    @keyframes drift-rev { from { transform: translate3d(-6vw, 0, 0); } to { transform: translate3d(0, 0, 0); } }
-    .scroll-drift { view-timeline: --d block; animation: drift-in linear both; animation-timeline: --d; animation-range: entry 0% cover 45%; }
-    .scroll-drift-reverse { view-timeline: --dr block; animation: drift-rev linear both; animation-timeline: --dr; animation-range: entry 0% cover 45%; }
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes drift-in { from { transform: translate3d(6vw, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+      .scroll-drift { view-timeline: --d block; animation: drift-in linear both; animation-timeline: --d; animation-range: entry 0% cover 45%; }
+    }
   }
   ```
-- **Nested Sticky Depth Stack:** Stack `.depth-layer` cards with `position: sticky; top: calc(86px + i * 14px);` and scrub outgoing layers via GSAP `ScrollTrigger` (`scale: 0.94, opacity: 0.55`).
-- **Rolling Button Text (`.roll`):** Wrap two stacked `<span>` lines inside `height: 1.25em; overflow: hidden;` and translate `-100%` on hover or active completion.
-- **Pure-CSS Digit Odometer (`.odo`):** Set `content: var(--col)` (`"0\n1\n...\n9"`, `white-space: pre`) and slide `translateY(calc(var(--rows) * -1lh))` smoothly.
-- **Pointer-Scrubbable Timeline (Concentric GPU `translateX`):** Capture pointer with `setPointerCapture(e.pointerId)` on a `rounded-full p-1` track. Place a `rounded-full w-full h-full` fill inside a `rounded-full overflow-hidden` inner wrapper and drive `x` with `useSpring` -> `useTransform(v => \`${(v - 1) * 100}%\`)` (never `scaleX()`, which squashes rounded ends).
-- **View Transitions Circular Theme Toggle:** Expand `clipPath: circle(0px at x y) -> circle(endRadius at x y)` via `document.startViewTransition` from button center.
-- **Lenis + GSAP Sync & `0fr -> 1fr` Accordions:** Sync `lenis.on("scroll", ScrollTrigger.update)` via `gsap.ticker`, and animate accordions with `grid-template-rows: 0fr -> 1fr`.
+- **Nested Sticky Depth Stack:** Stack `.depth-layer` cards with `position: sticky` and scrub outgoing layers via GSAP `ScrollTrigger` (`scale: 0.94, opacity: 0.55`).
+- **Pointer-Scrubbable Timeline:** Capture pointer via `setPointerCapture(e.pointerId)` on a `rounded-full p-1` track, wrap a `rounded-full w-full h-full` bar inside `overflow-hidden rounded-full`, and drive `x` via `useSpring` -> `translateX(-(1 - v) * 100%)`.
+- **View Transitions Circular Theme Switch:** Expand `clipPath: circle(0px at x y) -> circle(endRadius at x y)` via `document.startViewTransition` (instant swap under `prefers-reduced-motion`).
 
----
+## 7. Allowed Paint-Only Exception: Corner-Tracing Neon Beam (Max 1 Per Page)
 
-## 6. Delightful Motion Elements (Scroll Progress, Elastic Drag Deck & WhileInView)
-
-- **Top Reading Progress Hairline (`useScroll` + `useSpring`):**
-  ```tsx
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 280, damping: 32, restDelta: 0.001 });
-  // Render: <motion.div style={{ scaleX }} className="fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-blue-600 dark:bg-sky-400" />
-  ```
-- **Elastic Drag-to-Cycle Card Stack (`Motion` `drag` + `AnimatePresence`):**
-  Give visitors a tactile stack they can flick left/right (`drag="x"`, `dragConstraints={{ left: 0, right: 0 }}`, `dragElastic={0.45}`) or click to advance cleanly with spring exit/enter (`exit={{ x: -160, opacity: 0, rotate: -6 }}`), falling back to instant swap under `useReducedMotion()`.
-- **Purposeful `whileInView` Section Entrances:**
-  ```tsx
-  <motion.div
-    initial={reduce ? false : { opacity: 0, y: 18 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, amount: 0.22 }}
-    transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-  />
-  ```
-
-## 7. Selective Corner-Tracing Neon Beam
-
-Use sparingly on focal cards or dark capsules:
+`neon-corner-trace` is the **sole allowed `@property` paint-only exception**; restrict to **max 1 focal element per page** with a static fallback:
 
 ```css
 @property --beam-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
@@ -225,5 +222,8 @@ Use sparingly on focal cards or dark capsules:
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor; mask-composite: exclude;
   pointer-events: none; animation: beam-orbit 4.8s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .neon-corner-trace::before { animation: none; background: rgb(148 163 184 / 0.3); }
 }
 ```
