@@ -16,6 +16,7 @@ When linking real apps or platforms, render the **real official vector icon** (`
 
 - **Crisp logos:** Vector SVG preferred (`w-auto h-7..10 object-contain shrink-0`). Never use `object-cover` on a logo.
 - **Breakpoints:** Verify Mobile (`375px`), Tablet (`768px`), and Desktop (`1280px–1440px`).
+- **Zero empty tails / orphaned grid cells:** Never wrap 8+4 pills or put 5 cards in a 2-col grid leaving blank dead space. Always pick balanced column counts that divide the item count cleanly (`12 -> grid-cols-2 sm:grid-cols-3 lg:grid-cols-6`, `6 -> 2/3`, `4 -> 2/4`), span an odd trailing item (`sm:col-span-2`), or use `w-fit max-w-full` / single-row scroll-snap rail.
 - **Mandatory defensive CSS:**
   - `html, body { overflow-x: clip; }`
   - `.grid > *, .flex > * { min-width: 0; }`
@@ -38,4 +39,4 @@ Whenever creating or modifying a website:
 - [ ] **Authentic platform icons:** Every real app/social link uses its genuine official brand icon.
 - [ ] **Smooth hover scaling & zero-glitch motion:** No `transition: all`, no `width`/`height`/`flex-grow`/`box-shadow` animations, no CSS+Motion conflict on one node, and zero `font-weight` shift on hover.
 - [ ] **Hover-follow smooth select indicator:** Glides on hover + click across adjacent controls.
-- [ ] **Spatial bounds across 375px / 768px / 1280px:** `scrollWidth <= innerWidth`, zero colliding or clipped elements.
+- [ ] **Spatial bounds across 375px / 768px / 1280px:** `scrollWidth <= innerWidth`, zero colliding/clipped elements, and zero half-empty trailing rows or orphan grid gaps.
