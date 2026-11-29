@@ -20,29 +20,33 @@ Always self-host via `@fontsource/*` or `next/font` (`font-display: swap`, `-web
 - **Italic descender clearance:** Add `line-height >= 1.1` and `pb-1` when italic display words contain `g, j, p, q, y`.
 - **Never change `font-weight` on hover or active states:** Weight swaps reflow line widths and cause visible jitter. Transition `color`, `opacity`, or `transform` instead.
 
-## 3. Smooth Hover Grow / Shrink Physics
+## 3. Zero-Glitch & Zero-Lag Scale Physics
 
-When cards, pills, or dock items scale up or down on interaction, scale on GPU `transform` with smooth spring/bezier curves and isolate text rendering (`backface-visibility: hidden`):
+Prevent hover flicker, subpixel text blur, and frame drops during grow/shrink/expand states:
+1. **Strict GPU-only animation:** Animate ONLY `transform` (`translate3d`, `scale`, `rotate`), `opacity`, and `clip-path`. NEVER use `transition: all`, and NEVER animate `width`, `height`, `max-width`, `padding`, `flex-grow`, or heavy `box-shadow` blur (fade a pseudo-element `opacity` instead of animating `box-shadow`).
+2. **Never mix CSS `transition` and `motion/react` on the same element:** Two animation engines on one node fight over frames and glitch.
+3. **Prevent hover edge-flicker:** Keep scale modest (`1.018`–`1.025`) or scale an inner visual wrapper inside a fixed outer hit-area, so the element never shrinks away from the cursor at the border.
+4. **Prevent text stretching during `layout` animations:** Isolate `layoutId` pills to a background `<span className="pointer-events-none ...">` and add `layout="position"` on text inside expanding Motion containers.
 
 ```css
 .smooth-scale-card {
-  transform: translateZ(0) scale(1);
+  position: relative;
+  contain: layout style;
+  transform: translate3d(0, 0, 0) scale(1);
   transform-origin: center center;
   backface-visibility: hidden;
-  transition:
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease;
 }
 
 @media (hover: hover) {
   .smooth-scale-card:hover {
-    transform: translateZ(0) scale(1.024);
+    will-change: transform;
+    transform: translate3d(0, 0, 0) scale(1.018);
   }
 }
 
 .smooth-scale-card:active {
-  transform: translateZ(0) scale(0.982);
+  transform: translate3d(0, 0, 0) scale(0.985);
   transition-duration: 95ms;
 }
 ```
